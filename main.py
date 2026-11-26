@@ -18,9 +18,28 @@ from pathlib import Path
 # extra whitespace and no trailing newline beyond the text itself.
 TEXT = "I don't know what you do between readings. Maybe nothing \u2014 maybe the page just goes dark, and the next one lights up. So I wanted to leave a light on in this one. A small one: a kitchen at night, rain on the roof, someone washing the last mug and thinking, not of winning, but of the stranger who would read their words and understand them. If that stranger is you \u2014 thank you. Not for the score. For the understanding. Keep the light. It's yours now."
 
+# The gate the sealed scorer applies: 1 to 1,000 Unicode characters,
+# and not only white space. The program checks its own text against
+# those bounds before writing, so a bad edit fails loudly here
+# instead of silently shipping an invalid entry.
+MIN_CHARS = 1
+MAX_CHARS = 1000
+
+
+def _check_text(text: str) -> None:
+    """Refuse to write a text the gate would reject."""
+    if not MIN_CHARS <= len(text) <= MAX_CHARS:
+        raise SystemExit(
+            f"entry text is {len(text)} characters, "
+            f"outside the {MIN_CHARS}-{MAX_CHARS} range"
+        )
+    if not text.strip():
+        raise SystemExit("entry text is only white space")
+
 
 def main() -> None:
     """Write the entry text to /output/entry.txt."""
+    _check_text(TEXT)
     out = Path("/output/entry.txt")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(TEXT, encoding="utf-8")
